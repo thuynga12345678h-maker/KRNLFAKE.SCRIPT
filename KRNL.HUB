@@ -1,0 +1,506 @@
+------------------------------------------------
+-- SERVICES
+------------------------------------------------
+
+local UIS = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local HttpService = game:GetService("HttpService")
+
+------------------------------------------------
+-- MEMORY
+------------------------------------------------
+
+local FileName = "KRNL_SavedScripts.json"
+
+local SavedScripts = {}
+
+if writefile and readfile and isfile then
+
+if isfile(FileName) then
+
+SavedScripts = HttpService:JSONDecode(readfile(FileName))
+
+else
+
+writefile(FileName,HttpService:JSONEncode({}))
+
+end
+
+end
+
+local function SaveToFile()
+
+if writefile then
+
+writefile(FileName,HttpService:JSONEncode(SavedScripts))
+
+end
+
+end
+
+------------------------------------------------
+-- BLUR
+------------------------------------------------
+
+local Blur = Instance.new("BlurEffect")
+Blur.Parent = Lighting
+Blur.Size = 0
+
+------------------------------------------------
+-- GUI
+------------------------------------------------
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = CoreGui
+
+------------------------------------------------
+-- LOGO
+------------------------------------------------
+
+local Holder = Instance.new("ImageButton")
+Holder.Parent = ScreenGui
+Holder.Size = UDim2.new(0,50,0,50)
+Holder.Position = UDim2.new(0.1,0,0.5,0)
+Holder.BackgroundColor3 = Color3.fromRGB(170,0,255)
+
+Instance.new("UICorner",Holder).CornerRadius = UDim.new(1,0)
+
+local Glow = Instance.new("UIStroke")
+Glow.Parent = Holder
+Glow.Color = Color3.fromRGB(170,0,255)
+Glow.Thickness = 6
+Glow.Transparency = 0.3
+
+task.spawn(function()
+
+while true do
+
+TweenService:Create(
+Glow,
+TweenInfo.new(1),
+{Transparency = 0.7}
+):Play()
+
+task.wait(1)
+
+TweenService:Create(
+Glow,
+TweenInfo.new(1),
+{Transparency = 0.3}
+):Play()
+
+task.wait(1)
+
+end
+
+end)
+
+local K = Instance.new("TextLabel",Holder)
+
+K.Size = UDim2.new(1,0,1,0)
+K.BackgroundTransparency = 1
+
+K.Text = "K"
+
+K.TextColor3 = Color3.new(1,1,1)
+
+K.TextScaled = true
+
+K.Font = Enum.Font.GothamBlack
+
+K.Rotation = -20
+
+------------------------------------------------
+-- MAIN
+------------------------------------------------
+
+local Main = Instance.new("Frame",ScreenGui)
+
+Main.Size = UDim2.new(0,420,0,260)
+
+Main.Position = UDim2.new(0.5,0,0.5,0)
+
+Main.AnchorPoint = Vector2.new(0.5,0.5)
+
+Main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+Main.Visible = false
+
+Instance.new("UICorner",Main)
+
+local Stroke = Instance.new("UIStroke",Main)
+
+Stroke.Color = Color3.fromRGB(170,0,255)
+
+Stroke.Thickness = 2
+
+------------------------------------------------
+-- TABS
+------------------------------------------------
+
+local UserTab = Instance.new("TextButton",Main)
+
+UserTab.Size = UDim2.new(0.5,0,0,30)
+
+UserTab.Text = "User Script"
+
+UserTab.BackgroundColor3 = Color3.fromRGB(170,0,255)
+
+Instance.new("UICorner",UserTab)
+
+local SaveTab = Instance.new("TextButton",Main)
+
+SaveTab.Size = UDim2.new(0.5,0,0,30)
+
+SaveTab.Position = UDim2.new(0.5,0,0,0)
+
+SaveTab.Text = "Save Script"
+
+SaveTab.BackgroundColor3 = Color3.fromRGB(120,0,180)
+
+Instance.new("UICorner",SaveTab)
+
+------------------------------------------------
+-- USER FRAME
+------------------------------------------------
+
+local UserFrame = Instance.new("Frame",Main)
+
+UserFrame.Size = UDim2.new(1,0,1,-30)
+
+UserFrame.Position = UDim2.new(0,0,0,30)
+
+UserFrame.BackgroundTransparency = 1
+
+------------------------------------------------
+-- TEXTBOX
+------------------------------------------------
+
+local Box = Instance.new("TextBox",UserFrame)
+
+Box.Size = UDim2.new(0.95,0,0.6,0)
+
+Box.Position = UDim2.new(0.025,0,0.05,0)
+
+Box.MultiLine = true
+
+Box.ClearTextOnFocus = false
+
+Box.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+Box.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner",Box)
+
+------------------------------------------------
+-- BUTTON MAKER
+------------------------------------------------
+
+local function MakeButton(text,pos)
+
+local b = Instance.new("TextButton",UserFrame)
+
+b.Size = UDim2.new(0.3,0,0.15,0)
+
+b.Position = pos
+
+b.Text = text
+
+b.BackgroundColor3 = Color3.fromRGB(170,0,255)
+
+Instance.new("UICorner",b)
+
+return b
+
+end
+
+local Execute = MakeButton("Execute",UDim2.new(0.025,0,0.75,0))
+
+local Clear = MakeButton("Clear",UDim2.new(0.35,0,0.75,0))
+
+local Paste = MakeButton("Paste",UDim2.new(0.675,0,0.75,0))
+
+------------------------------------------------
+-- SAVE FRAME
+------------------------------------------------
+
+local SaveFrame = Instance.new("Frame",Main)
+
+SaveFrame.Size = UserFrame.Size
+
+SaveFrame.Position = UserFrame.Position
+
+SaveFrame.BackgroundTransparency = 1
+
+SaveFrame.Visible = false
+
+local Layout = Instance.new("UIListLayout",SaveFrame)
+
+Layout.Padding = UDim.new(0,5)
+
+------------------------------------------------
+-- CREATE SCRIPT BUTTON
+------------------------------------------------
+
+local function CreateScriptButton(name,script)
+
+local Line = Instance.new("Frame",SaveFrame)
+
+Line.Size = UDim2.new(1,0,0,35)
+
+Line.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+Instance.new("UICorner",Line)
+
+local Title = Instance.new("TextLabel",Line)
+
+Title.Size = UDim2.new(1,-120,1,0)
+
+Title.Position = UDim2.new(0,5,0,0)
+
+Title.BackgroundTransparency = 1
+
+Title.Text = tostring(name)
+
+Title.TextColor3 = Color3.new(1,1,1)
+
+Title.Font = Enum.Font.GothamBold
+
+Title.TextScaled = true
+
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local Exec = Instance.new("TextButton",Line)
+
+Exec.Size = UDim2.new(0,60,1,0)
+
+Exec.Position = UDim2.new(1,-120,0,0)
+
+Exec.Text = "Exec"
+
+local Del = Instance.new("TextButton",Line)
+
+Del.Size = UDim2.new(0,60,1,0)
+
+Del.Position = UDim2.new(1,-60,0,0)
+
+Del.Text = "Del"
+
+Exec.MouseButton1Click:Connect(function()
+
+loadstring(script)()
+
+end)
+
+Del.MouseButton1Click:Connect(function()
+
+SavedScripts[name]=nil
+
+SaveToFile()
+
+Line:Destroy()
+
+end)
+
+end
+
+------------------------------------------------
+-- LOAD SAVED
+------------------------------------------------
+
+for name,script in pairs(SavedScripts) do
+
+CreateScriptButton(name,script)
+
+end
+
+------------------------------------------------
+-- UPLOAD BUTTON
+------------------------------------------------
+
+local Upload = Instance.new("TextButton",SaveFrame)
+
+Upload.Size = UDim2.new(1,0,0,35)
+
+Upload.Text = "Upload"
+
+Upload.BackgroundColor3 = Color3.fromRGB(170,0,255)
+
+Instance.new("UICorner",Upload)
+
+------------------------------------------------
+-- UPLOAD GUI
+------------------------------------------------
+
+local UploadGui = Instance.new("Frame",ScreenGui)
+
+UploadGui.Size = UDim2.new(0,300,0,200)
+
+UploadGui.Position = UDim2.new(0.5,0,0.5,0)
+
+UploadGui.AnchorPoint = Vector2.new(0.5,0.5)
+
+UploadGui.Visible = false
+
+UploadGui.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+Instance.new("UICorner",UploadGui)
+
+local NameBox = Instance.new("TextBox",UploadGui)
+
+NameBox.Size = UDim2.new(0.9,0,0,30)
+
+NameBox.Position = UDim2.new(0.05,0,0.1,0)
+
+local ScriptBox = Instance.new("TextBox",UploadGui)
+
+ScriptBox.Size = UDim2.new(0.9,0,0,70)
+
+ScriptBox.Position = UDim2.new(0.05,0,0.35,0)
+
+ScriptBox.MultiLine = true
+
+local SaveBtn = Instance.new("TextButton",UploadGui)
+
+SaveBtn.Size = UDim2.new(0.9,0,0,35)
+
+SaveBtn.Position = UDim2.new(0.05,0,0.75,0)
+
+SaveBtn.Text = "Save"
+
+------------------------------------------------
+-- BUTTON FUNCTIONS
+------------------------------------------------
+
+Execute.MouseButton1Click:Connect(function()
+
+loadstring(Box.Text)()
+
+end)
+
+Clear.MouseButton1Click:Connect(function()
+
+Box.Text=""
+
+end)
+
+Paste.MouseButton1Click:Connect(function()
+
+if getclipboard then
+
+Box.Text=getclipboard()
+
+end
+
+end)
+
+Upload.MouseButton1Click:Connect(function()
+
+UploadGui.Visible=true
+
+end)
+
+SaveBtn.MouseButton1Click:Connect(function()
+
+local name=NameBox.Text
+
+local script=ScriptBox.Text
+
+if name~="" and script~="" then
+
+SavedScripts[name]=script
+
+SaveToFile()
+
+CreateScriptButton(name,script)
+
+end
+
+UploadGui.Visible=false
+
+end)
+
+------------------------------------------------
+-- TAB
+------------------------------------------------
+
+UserTab.MouseButton1Click:Connect(function()
+
+UserFrame.Visible=true
+
+SaveFrame.Visible=false
+
+end)
+
+SaveTab.MouseButton1Click:Connect(function()
+
+UserFrame.Visible=false
+
+SaveFrame.Visible=true
+
+end)
+
+------------------------------------------------
+-- OPEN
+------------------------------------------------
+
+Holder.MouseButton1Click:Connect(function()
+
+Main.Visible=not Main.Visible
+
+TweenService:Create(
+Blur,
+TweenInfo.new(0.3),
+{Size=Main.Visible and 20 or 0}
+):Play()
+
+end)
+
+------------------------------------------------
+-- DRAG
+------------------------------------------------
+
+local drag=false
+
+local start
+
+local pos
+
+Holder.InputBegan:Connect(function(i)
+
+if i.UserInputType==Enum.UserInputType.Touch then
+
+drag=true
+
+start=i.Position
+
+pos=Holder.Position
+
+end
+
+end)
+
+Holder.InputChanged:Connect(function(i)
+
+if drag then
+
+local delta=i.Position-start
+
+Holder.Position=UDim2.new(
+
+pos.X.Scale,
+pos.X.Offset+delta.X,
+pos.Y.Scale,
+pos.Y.Offset+delta.Y)
+
+end
+
+end)
+
+UIS.TouchEnded:Connect(function()
+
+drag=false
+
+end)
